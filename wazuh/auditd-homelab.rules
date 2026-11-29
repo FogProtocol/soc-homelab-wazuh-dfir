@@ -1,0 +1,15 @@
+# Linux kernel auditing rules for Wazuh SOC Home Lab
+# Deploy to: /etc/audit/rules.d/homelab.rules
+# Load with: sudo augenrules --load
+
+# Cron persistence monitoring (MITRE ATT&CK T1053.003)
+-w /etc/crontab -p wa -k homelab_cron
+-w /etc/cron.d/ -p wa -k homelab_cron
+
+# Sudoers privilege escalation tampering (MITRE ATT&CK T1548.003)
+-w /etc/sudoers -p wa -k homelab_sudoers
+-w /etc/sudoers.d/ -p wa -k homelab_sudoers
+
+# Ingress network transfer tool execution (MITRE ATT&CK T1105)
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/curl -k homelab_nettool
+-a always,exit -F arch=b64 -S execve -F exe=/usr/bin/wget -k homelab_nettool

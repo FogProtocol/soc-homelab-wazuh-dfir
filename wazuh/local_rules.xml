@@ -1,0 +1,39 @@
+<group name="local,homelab,">
+
+  <!-- Rule 100101: SSH Invalid-User Brute-Force Burst (auth.log) -->
+  <rule id="100101" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_source_ip />
+    <description>Homelab: SSH brute-force burst (5+ invalid user attempts in 60s) from $(srcip).</description>
+    <mitre><id>T1110.001</id></mitre>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+  <!-- Rule 100102: High-Risk Sudo Shell or Account Command (auth.log) -->
+  <rule id="100102" level="10">
+    <if_sid>5402,5403</if_sid>
+    <field name="command" type="pcre2">(/bin/(ba)?sh|/usr/bin/su|visudo|usermod|passwd)</field>
+    <description>Homelab: High-risk sudo command ($(command)) executed by $(srcuser).</description>
+    <mitre><id>T1548.003</id></mitre>
+    <group>sudo,privilege_escalation,</group>
+  </rule>
+
+  <!-- Rule 100103: Auditd Cron or Sudoers Modification (audit.log) -->
+  <rule id="100103" level="12">
+    <if_group>audit</if_group>
+    <field name="audit.key" type="pcre2">^(homelab_cron|homelab_sudoers)$</field>
+    <description>Homelab: Auditd detected modification to persistence/privilege file (key=$(audit.key), exe=$(audit.exe)).</description>
+    <mitre><id>T1053.003</id><id>T1548.003</id></mitre>
+    <group>audit,persistence,</group>
+  </rule>
+
+  <!-- Rule 100104: Auditd Network Downloader Execution (audit.log) -->
+  <rule id="100104" level="8">
+    <if_group>audit</if_group>
+    <field name="audit.key" type="pcre2">^homelab_nettool$</field>
+    <description>Homelab: Auditd detected network transfer tool execution ($(audit.exe)) by uid $(audit.uid).</description>
+    <mitre><id>T1105</id></mitre>
+    <group>audit,command_execution,</group>
+  </rule>
+
+</group>
